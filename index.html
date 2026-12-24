@@ -1,22 +1,22 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Roteiro Dias</title><meta name="theme-color" content="#4d148c"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Roteiro Dias</title><meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{color-scheme:light dark;--bg:#f3f1f7;--c:#fff;--t:#1d1530;--l:#ddd6ea}
 @media(prefers-color-scheme:dark){:root{--bg:#141019;--c:#211a2b;--t:#f1ecf8;--l:#3a2f4a}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif}
-header{position:sticky;top:0;background:#4d148c;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:4px solid #f60;z-index:2}
-header div,.r{display:flex;gap:6px;align-items:center}header img{width:36px;border-radius:8px}h1{font-size:18px;margin:0;flex:1}
+header{position:sticky;top:0;background:#fff;color:#111;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:4px solid #d60000;z-index:2}
+header div,.r{display:flex;gap:6px;align-items:center}header img{height:56px;max-width:100%;display:block}h1{font-size:18px;margin:0;flex:1}
 input{flex:1;min-width:0;padding:10px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t);font:inherit}
 header input{width:100%;margin-top:8px}
-button{border:0;border-radius:8px;padding:9px 12px;background:#f60;color:#fff;font-weight:700}
+button{border:0;border-radius:8px;padding:9px 12px;background:#d60000;color:#fff;font-weight:700}
 main{max-width:700px;margin:auto;padding:10px 10px calc(30px + env(safe-area-inset-bottom))}
 details{background:var(--c);border:1px solid var(--l);border-radius:10px;margin-bottom:8px;padding:0 10px}
-summary{padding:13px 0;font-weight:700;cursor:pointer}summary small{color:#f60;float:right}
+summary{padding:13px 0;font-weight:700;cursor:pointer}summary small{color:#d60000;float:right}
 .r{border-top:1px solid var(--l);padding:5px 0}.r span{flex:1}.done span{text-decoration:line-through;opacity:.5}
-.r input[type=checkbox]{flex:none;width:22px;height:22px;accent-color:#f60}
+.r input[type=checkbox]{flex:none;width:22px;height:22px;accent-color:#d60000}
 .s{background:none;color:var(--t);border:1px solid var(--l);padding:6px 9px}form{display:flex;gap:6px;padding:8px 0}
 .g{margin:14px 4px 6px;font-size:13px;opacity:.7}.x{flex-wrap:wrap;margin-top:12px}
 </style></head><body>
-<header><div><img src="icon-192.png" alt=""><h1>ROTEIRO DIAS</h1><b id="tot"></b></div><input id="q" type="search" placeholder="Buscar bairro ou região"></header>
+<header><div><h1><img src="logo.png" alt="Roteiro Dias"></h1><b id="tot"></b></div><input id="q" type="search" placeholder="Buscar bairro ou região"></header>
 <main><div id="list"></div>
 <form id="nr"><input placeholder="Nova região" required><button>Criar</button></form>
 <div class="r x"><button id="zero">Zerar entregas</button><button id="exp">Salvar dados</button><button id="imp">Importar dados</button><input id="file" type="file" accept=".json" hidden></div></main>

@@ -1,0 +1,76 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Roteiro Dias</title><meta name="theme-color" content="#4d148c"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#f3f1f7;--c:#fff;--t:#1d1530;--l:#ddd6ea}
+@media(prefers-color-scheme:dark){:root{--bg:#141019;--c:#211a2b;--t:#f1ecf8;--l:#3a2f4a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif}
+header{position:sticky;top:0;background:#4d148c;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:4px solid #f60;z-index:2}
+header div,.r{display:flex;gap:6px;align-items:center}header img{width:36px;border-radius:8px}h1{font-size:18px;margin:0;flex:1}
+input{flex:1;min-width:0;padding:10px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t);font:inherit}
+header input{width:100%;margin-top:8px}
+button{border:0;border-radius:8px;padding:9px 12px;background:#f60;color:#fff;font-weight:700}
+main{max-width:700px;margin:auto;padding:10px 10px calc(30px + env(safe-area-inset-bottom))}
+details{background:var(--c);border:1px solid var(--l);border-radius:10px;margin-bottom:8px;padding:0 10px}
+summary{padding:13px 0;font-weight:700;cursor:pointer}summary small{color:#f60;float:right}
+.r{border-top:1px solid var(--l);padding:5px 0}.r span{flex:1}.done span{text-decoration:line-through;opacity:.5}
+.r input[type=checkbox]{flex:none;width:22px;height:22px;accent-color:#f60}
+.s{background:none;color:var(--t);border:1px solid var(--l);padding:6px 9px}form{display:flex;gap:6px;padding:8px 0}
+.g{margin:14px 4px 6px;font-size:13px;opacity:.7}.x{flex-wrap:wrap;margin-top:12px}
+</style></head><body>
+<header><div><img src="icon-192.png" alt=""><h1>ROTEIRO DIAS</h1><b id="tot"></b></div><input id="q" type="search" placeholder="Buscar bairro ou região"></header>
+<main><div id="list"></div>
+<form id="nr"><input placeholder="Nova região" required><button>Criar</button></form>
+<div class="r x"><button id="zero">Zerar entregas</button><button id="exp">Salvar dados</button><button id="imp">Importar dados</button><input id="file" type="file" accept=".json" hidden></div></main>
+<script>
+const K='roteiroDias_v1',BASE=[{"n": "VITORIA 1", "g": "GRANDE VITORIA", "b": ["MARIO CIPRESTE", "ILHA DO PRINCÍPE", "VILA RUBIM", "PQ. Moscoso / Santa Clara", "CENTRO  RUA / AVENIDAS", "ROMAO", "FORTE SÃO JOAO", "CRUZAMENTO", "JUCUTUQUARA", "ILHA DE SANTA MARIA", "ILHA DE MONTE BELO", "BENTO FERREIRA", "HORTO", "JOANA DARC", "RESISTENCIA", "NOVA PALESTINA", "CONQUISTA", "RENDENÇÃO", "SERAFIM DERENZE", "ILHA DAS CAIEIRAS", "SANTO ANDRE", "SÃO JOSE", "SÃO PEDRO", "SANTOS REIS", "COMDUSA / GRANDE VITÓRIA", "ESTRELINHA", "UNIVERSITARIO", "INHANGUETA", "BELA VISTA", "SANTO ANTONIO /ARIOSVALDO FAVALESSA"]}, {"n": "VILA VELHA 4", "g": "GRANDE VITORIA", "b": ["SÃO TORQUATO", "ARGOLAS", "CHACARA DO CONDE", "SAGRADA FAMILIA", "PAUL", "ILHA DAS FLORES", "Vila Batista / Vila Garrido", "VISTA DA PENHA", "ALECRIM", "ALVORADA", "INDUSTRIAL", "PLANALTO", "ZUMBI DOS PALMARES", "PRIMEIRO DE MAIO", "PEDRA DOS BUZIOS", "ILHA DA CONCEIÇÃO", "CAVALIERI", "DOM JOAO BATISTA", "SANTA RITA / 1 de MAIO", "Nª SENHORA DA PENHA", "ATAIDE", "IBES", "SANTA INES", "ARIBIRI", "GLORIA", "ILHA DOS AYRES", "CRISTOVÃO COLOMBO", "SOTECO"]}, {"n": "CARIACICA 8", "g": "GRANDE VITORIA", "b": ["EXPEDITO GRACIA", "CAMPO GRANDE", "AV. EURICO SALES", "DEMAIS RUAS", "MORADA DE SANTA FÉ", "Jardim Campo Grande / Parque Gramado", "Rosa da Penha / São Benedito", "CRUZEIRO DO SUL", "SANTA BARBARA", "CAMPINA GRANDE", "Tiradentes / Itapemirim", "SÃO GERALDO", "VERA CRUZ", "SÃO CONRADO", "BOA SORTE", "MARACANA", "CASTELO BRANCO", "RIO MARINHO", "BELA AURORA", "VISTA MAR / VILA ISABEL", "VALE ESPERANCA", "BELA VISTA", "SOTELANDIA", "VISTA LINDA", "JARDIM BOTANICO", "PADRE GABRIEL", "VASCO DA GAMA", "BANDEIRANTES", "ALZIRA RAMOS", "JARDIM AMERICA"]}, {"n": "SERRA 11", "g": "GRANDE VITORIA", "b": ["BOA VISTA", "CONJUNTO CARAPINA", "BAIRRO DE FATIMA", "ROSARIO DE FATIMA", "HELIO FERRAZ", "MANOEL PLAZA", "JARDIM LIMOEIRO", "Chaca Parreral / Guaraciaba", "ES10", "CARAPEBUS", "BICANGA", "CIDADE CONTINENTAL", "NOVO HORIZONTE", "SÃO DIOGO", "SÃO GERALDO", "SANTA LUZIA", "EURICO SALES", "SHOPING MESTRE ALVARO"]}, {"n": "SERRA 12", "g": "GRANDE VITORIA", "b": ["AV CENTRAL 100> \u003c0", "PARQUE R. LARANGEIRAS", "MORADA DE LARANJEIRAS", "LARANJEIRAS", "COLINA DE LARANJEIRAS", "AV EUDES SCHERER"]}, {"n": "VITORIA 2", "g": "GRANDE VITORIA", "b": ["NAZAREHT", "CONSOLAÇÃO", "BAIRRO DE LOURDES", "BOMFIM", "TAUAZEIRO", "SANTA MARTA", "ANDORINHAS", "SÃO CRISTOVÃO", "FRADINHOS", "BAIRRO DA PENHA", "SANTA CECILIA", "MARUIPE", "SANTOS DUMONT", "ITARARE", "SÃO BENEDITO", "GURIGICA", "SANTA LUCIA", "SANTA LUZIA", "BARRO VERMELHO", "SANTA HELENA", "PRAIA DO CANTO"]}, {"n": "VILA VELHA  5", "g": "GRANDE VITORIA", "b": ["COBILÂNDIA", "NOVA AMÉRICA", "JARDIM MARILÂNDIA", "RIO MARINHO", "VALE ENCANTADO", "SANTA CLARA", "JARDIM DO VALE", "ARAÇAS", "DARLY SANTOS", "PONTAL DAS GRAÇAS", "GUARANHUS", "JARDIM GUARANHUS", "NOVA ITAPARICA", "NOVO MEXICO", "ILHA DOS BENTOS", "JARDIM ASTECAS", "Jd. Colorado / Santos Dumont", "Jd. Guadalajara / Brisamar", "VILA NOVA", "SANTA MONICA", "COCAL", "RESIDENCIAL COQUEIRAL", "BOA VISTA", "COQUEIRAL ITAPARICA", "PRAIA DE ITAPARICA", "PRAIA DAS GAIVOTAS", "JOKEY ITAPARICA", "SHOPPING BOULEVARD"]}, {"n": "VIANA 9 / DEDICADO", "g": "GRANDE VITORIA", "b": ["CANAA", "UNIVERSAL", "PIMENTAS", "PRIMAVERA", "INDUSTRIAL", "GUARITAS", "AREINHA", "VILA BETANIA", "MARCILIO DE NORONHA", "OPERARIO", "NOVO HORIZONTE", "PIRANEMA / SÃO GONÇALO", "VISTA DOURADA", "VALE DOS REIS", "NOVO BRASIL", "MUCURI", "VILA INDEPEDENCIA", "SÃO FRANCISCO", "BR 262"]}, {"n": "SERRA 13", "g": "GRANDE VITORIA", "b": ["CIVIT II", "ALTEROSAS", "NOVA ZELANDIA", "VILA NOVA DE COLARES", "BOULEVARD LAGOA", "FEU ROSA / B. das FLORES", "Portal / Conj. JACARAIPE", "JACARAIPE - PRAIA BALEIA", "OURIMAR", "MANGUINHOS", "CASTELANDIA", "PARQUE JACARAIPE", "SÃO PATRICIO / São Pedro", "ESTANCIA MONAZITICA", "JD ATLANTICO", "COSTA DOURADA", "RESIDENC. JACARAIPE", "Das Laranjeiras / São Francisco", "ENSEADA de JACARAIPE", "COSTA BELA / CAPUBA", "PARQUE DAS GAIVOTAS", "SÃO JOAO / BAIRRO NOVO", "PRAIAMAR / MARBELA", "REIS MAGOS", "NOVA ALMEIDA", "SERRAMAR", "PARQUE SANTA FÉ"]}, {"n": "VITORIA 3", "g": "GRANDE VITORIA", "b": ["JESUS DE NAZARÉ", "PRAIA DO SUA", "ENSEADA DO SUA (bairro)", "ENSEADA DO SUA( shopping)", "ILHA DO BOI", "ILHA DO FRADE", "PONTAL DE CAMBURI", "JARDIM DA PENHA", "MATA DA PRAIA", "REPUBLICA", "SOLON BORGES", "ANTÔNIO HONORIO", "SEGURANÇA DO LAR", "BOA VISTA", "JABOUR", "MARIA ORTIZ", "GOIABEIRAS", "MORADA DE CAMBURI", "JARDIM CAMBURI"]}, {"n": "VILA VELHA 6", "g": "GRANDE VITORIA", "b": ["SANTA PAULA", "RIVEIRA DA BARRA", "BARRAMARES", "MORADA DA BARRA", "SÃO CONRADO", "PRAIA DOS RECIFES", "VINTE E TRES DE MAIO", "ULISSES GUIMARÃES", "TERRA VERMELHA", "JABAETE / NORMILIA", "JOAO GOULART", "PONTA DA FRUTA / MORRO DA LAGOA", "NOVA PONTA DA FRUTA", "BALNEARIO PONTA DA FRUTA", "INTERLAGOS /MORADA DO SOL", "BARRA DO JUCU", "RECANTO DA SEREIA"]}, {"n": "VILA VELHA 7", "g": "GRANDE VITORIA", "b": ["OLARIA", "JABURUNA", "PRAINHA", "CENTRO ( ruas / avenidas)", "PRAIA DA COSTA", "ITAPUÃ", "DIV ESPIRITO SANTO (bairro)", "DIV ESPIRITO SANTO (shopping)2418"]}, {"n": "CARIACICA 10", "g": "GRANDE VITORIA", "b": ["VILA CAPIXABA / Santa Cecilia", "DOM BOSCO", "VILA PALESTINA", "RIO BRANCO", "NOVA BRASILIA", "ITANGUA", "ORIENTE", "ALTO LAGE", "ITAQUARI", "SOTEMA / ALTO BOA VISTA", "ITACIBA / EXPEDITO", "TUCUM", "PORTO SANTANA", "PORTO NOVO", "NOVA VALVERDE", "SANTANA", "SANTO ANTONIO", "TABAJARA", "FLEXAL / APARECIDA / NV CANAA", "GRAUNA / PRES. MEDICI", "VILA PRUDENCIO / PLANETA", "CAMPO VERDE /SANTO ANTONIO", "CANGAIBA / PORTO BELO", "VILA PROGRESSO", "NOVA ROSA DA PENHA I E II", "VILA MERLO / NOVA ESPERANÇA", "Porto de Cariacica / Sta. Luzia", "CARIACICA SEDE / S. Joao Batista", "ANTONIO FERREIRA BORGES", "ALICE COUTINHO"]}, {"n": "SERRA 14", "g": "GRANDE VITORIA", "b": ["JARDIM CARAPINA", "ANDRE CARLONE", "CARAPINA / CARAPINA GRANDE", "DIAMANTINA", "PLANALTO CARAPINA", "JD TROPICAL", "CANTINHO DO CEU", "JOSE DE ANCHIETA / SOLAR", "TAQUARA", "VALPARAISO", "LARANJEIRAS VELHA", "RESIDENCIAL VISTA DO MESTRE", "BARCELONA", "CIVIT 1"]}, {"n": "SERRA 15", "g": "GRANDE VITORIA", "b": ["MARINGA", "MATA DA SERRA", "PORTO CANOA / PLAN. DA SERRA", "PARQUE RES. TUBARÃO", "MESTRE ALVARO", "NOVA CARAPINA / CIDADE POMAR", "BARRO BRANCO / PITANGA", "ELDORADO", "SERRA DOURADA / NV Porto Canoa", "Porto Dourado / Planalto Serrano", "SANTO ANTONIO / VISTA DA SERRA", "CAÇAROCA", "SÃO LOUREÇO", "CASCATA", "MARIA NIOBI / JD. GUANABARA", "CENTRO", "SÃO JUDAS / COLINA DA SERRA", "JARDIM PRIMAVERA", "JARDIM DA SERRA", "SÃO DOMINGOS", "JARDIM BELA VISTA", "SERRA SEDE", "NOSSA SRA. DA CONCEIÇÃO", "SÃO MARCOS I II III", "CAMPINHO DA SERRA", "CHAPADA GRANDE"]}, {"n": "FUNDÃO 16", "g": "INTERIOR", "b": ["TIMBUÍ", "OUTROS BAIRROS", "CENTRO", "PRAIA GRANDE"]}, {"n": "SANTA LEOPOLDINA 19", "g": "INTERIOR", "b": ["CENTRO", "OUTROS BRAIRROS"]}, {"n": "INTERIOR 17 (centro)", "g": "INTERIOR", "b": ["CENTRO M. FLORIANO", "CENTRO D. MARTINS"]}, {"n": "INTERIOR 17 (pontas) 1", "g": "INTERIOR", "b": ["VITOR HUGOR", "VALE DAS PALMAS", "SANTA RITA", "STA. Maria de Marechal", "ARAGUAIA / ARACE", "PEDRA AZUL"]}, {"n": "INTERIOR 17 (pontas) 2", "g": "INTERIOR", "b": ["SANTA ISABEL", "CAMPINHO", "BIRIRICAS", "SOIDO", "PEROBAS", "TIJUCO PRETO", "PARAJU", "PONTO ALTO", "MELGAÇO"]}, {"n": "DOMINGOS MARTINS / MARECHAL FLORIANO", "g": "INTERIOR", "b": ["BIRIRICAS", "SANTA ISABEL", "DOMINGOS MARTINS ( CENTRO)", "ALTO TIJUCO", "TIJUCO PRETO", "PONTO ALTO", "MELGAÇO", "MARECHAL FLORIANO ( CENTRO )", "PEDRA AZUL", "ARACÊ", "FAZENDA DO ESTADO"]}, {"n": "GUARAPARI 18", "g": "INTERIOR", "b": ["JUCU (VIANA)", "AMARELOS", "NSA. SRA. DA CONCEIÇÃO", "Bela Vista / São Gabriel", "NSA. SRA. DE FATIMA", "ADALBERTO SIMÃO NADER", "SOL NASCENTE", "Lagoa Funda / São José", "MUQUICABA (RUA Jones santos neves)", "MUQUIÇABA (LITORAL MOTOS)", "RUA FRANCISCO VIEIRA PASSOS", "RUA EWERSON DE ABREL SODRE", "OUTRAS RUAS", "ITAPEBUSSU", "CAMURUGI", "CENTRO (RUA dr. Roberto calmon)", "RUA JOAQUIM DA SILVA LIMA", "RUA GETULIO VARGAS", "OUTRAS RUAS", "ENSEADA AZUL / PRAIA do RIACHO", "IPIRANGA", "PARQUE AREIA PRETA", "KUBSCHECK", "NOVA GUARAPARI", "MEAIPE / CONDADOS", "COROADO / OLARIA", "SANTA MARGARIDA", "SÃO JUDAS TADEU", "AREIA PRETA", "PRAIA DO MORRO", "AEROPORTO", "JARDIM BOA VISTA", "JARDIM SANTA ROSA", "PORTAL DE GUARAPARI", "PEROCAO", "VILAGE DO SOL", "JABARAI", "SANTA MONICA", "SETIBA"]}];
+const mk=()=>BASE.map(r=>({n:r.n,g:r.g,b:r.b.map(n=>({n,ok:false}))}));
+let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}D=D||mk();
+{let n=14;D.forEach(r=>{if(r.n==='SERRA 14 / 15'&&n<16)r.n='SERRA '+n++})}
+const open=new Set(),$=s=>document.querySelector(s);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){alert('Falha ao salvar')}};
+const el=(t,p,o)=>p.appendChild(Object.assign(document.createElement(t),o));
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function draw(){
+ const L=$('#list'),q=norm($('#q').value);L.textContent='';let g,t=0,f=0;
+ D.forEach((r,i)=>{
+  const n=r.b.filter(x=>x.ok).length;t+=r.b.length;f+=n;
+  const all=norm(r.n).includes(q),items=r.b.map((b,j)=>[b,j]).filter(([b])=>all||norm(b.n).includes(q));
+  if(q&&!all&&!items.length)return;
+  if(r.g!==g){g=r.g;el('div',L,{className:'g',textContent:g})}
+  const d=el('details',L,{open:!!q||open.has(r)});
+  d.ontoggle=()=>{if(!q)d.open?open.add(r):open.delete(r)};
+  const s=el('summary',d,{textContent:r.n});el('small',s,{textContent:n+'/'+r.b.length});
+  items.forEach(([b,j])=>{
+   const e=el('div',d,{className:'r'+(b.ok?' done':'')});
+   el('input',e,{type:'checkbox',checked:b.ok,onchange(){b.ok=this.checked;up()}});
+   el('span',e,{textContent:(j+1)+'ª '+b.n});
+   const btn=(x,title,fn)=>el('button',e,{className:'s',textContent:x,title,ariaLabel:title,onclick:fn});
+   btn('↑','Subir',()=>{if(j){[r.b[j-1],r.b[j]]=[b,r.b[j-1]];up()}});
+   btn('↓','Descer',()=>{if(j<r.b.length-1){[r.b[j+1],r.b[j]]=[b,r.b[j+1]];up()}});
+   btn('✕','Excluir',()=>{if(confirm('Excluir '+b.n+'?')){r.b.splice(j,1);up()}});
+  });
+  const fm=el('form',d,{onsubmit(ev){ev.preventDefault();const v=inp.value.trim();if(v){r.b.push({n:v,ok:false});open.add(r);up()}}});
+  const inp=el('input',fm,{placeholder:'Adicionar bairro',required:true});el('button',fm,{textContent:'Adicionar'});
+  el('button',d,{className:'s',textContent:'Excluir região',style:'margin-bottom:10px',onclick(){if(confirm('Excluir a região '+r.n+'?')){D.splice(i,1);up()}}});
+ });
+ $('#tot').textContent=f+'/'+t;
+}
+const put=(k,v)=>{try{localStorage.setItem(K+k,v)}catch(e){}},get=k=>{try{return +localStorage.getItem(K+k)||0}catch(e){return 0}};
+const up=()=>{put('_m',1);save();draw()};
+const valid=x=>Array.isArray(x)&&x.every(r=>Array.isArray(r.b));
+async function sync(){
+ try{
+  const res=await fetch('dados.json',{cache:'no-store'});if(!res.ok)return;
+  const x=await res.json();if(!valid(x.r)||!(x.v>get('_v')))return;
+  if(!get('_m')||confirm('Há dados novos publicados. Substituir as alterações deste aparelho?')){D=x.r;open.clear();save();put('_m',0);draw()}
+  put('_v',x.v);
+ }catch(e){}
+}
+$('#q').oninput=draw;
+$('#nr').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input'),r={n:i.value.trim(),g:'MINHAS REGIÕES',b:[]};if(r.n){D.push(r);open.add(r);i.value='';up()}};
+$('#zero').onclick=()=>{if(confirm('Zerar todas as entregas marcadas?')){D.forEach(r=>r.b.forEach(b=>b.ok=false));up()}};
+$('#exp').onclick=()=>{const v=Date.now();const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([JSON.stringify({v,r:D})],{type:'application/json'})),download:'dados.json'});a.click();put('_v',v);put('_m',0)};
+$('#imp').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());x=x.r||x;if(!valid(x))throw 0;if(confirm('Substituir o roteiro atual?')){D=x;open.clear();up()}}catch(_){alert('Arquivo inválido')}e.target.value=''};
+draw();sync();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>

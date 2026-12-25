@@ -26,9 +26,10 @@ dialog::backdrop{background:#000b}iframe{width:100%;height:48vh;border:0;border-
 #legs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#legs a{background:#d60000;color:#fff;padding:9px 12px;border-radius:8px;text-decoration:none;font-weight:700}
 #gm{background:#d60000;color:#fff;padding:9px 12px;border-radius:8px;text-decoration:none;font-weight:700}#legs{display:block;overflow:auto;max-height:70vh}#legs a,#legs button{display:block;margin-top:10px}#legs p{margin:5px 2px;font-size:13px}
 #legs a.st{display:inline;background:none;padding:0;margin:0;color:inherit;font-weight:400;text-decoration:underline}button:disabled{opacity:.3}
+header .tabs{margin-top:8px}#tr{flex:none}.tabs button{flex:1;background:#2b3646}.tabs button.on{background:#d60000}select{padding:9px;border-radius:8px;background:var(--c);color:var(--t);border:1px solid var(--l);max-width:40%}[hidden]{display:none!important}.p label{display:block;padding:7px 0}
 </style></head><body>
-<header><div><h1><img src="logo.png" alt="Roteiro Dias"></h1><a id="gm" href="https://www.google.com/maps" target="_blank" rel="noopener">Google Maps</a><b id="tot"></b></div><input id="q" type="search" placeholder="Buscar bairro ou região"></header>
-<main><div id="list"></div>
+<header><div><h1><img src="logo.png" alt="Roteiro Dias"></h1><a id="gm" href="https://www.google.com/maps" target="_blank" rel="noopener">Google Maps</a><b id="tot"></b></div><input id="q" type="search" placeholder="Buscar bairro ou região"><div class="tabs"><button id="t0">Regiões</button><button id="t1">Rotas Sipolatti</button><button id="tr" aria-label="Renomear aba" title="Renomear aba">✎</button></div></header>
+<main><form id="nc" hidden><select id="cg" aria-label="Região"></select><input id="cn" placeholder="Ex.: CARRO 1 - ROTA 1" required><button>Criar rota</button></form><div id="list"></div>
 <form id="nr"><input placeholder="Nova região" required><button>Criar</button></form>
 <div class="r x"><button id="zero">Zerar entregas</button><button id="exp">Salvar dados</button><button id="imp">Importar dados</button><input id="file" type="file" accept=".json" hidden></div></main>
 <dialog id="dg"><div class="r" style="border:0"><span id="dt"></span><button id="dx">Fechar</button></div>
@@ -40,13 +41,13 @@ let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}D=D||mk();
 {let n=14;D.forEach(r=>{if(r.n==='SERRA 14 / 15'&&n<16)r.n='SERRA '+n++})}
 const open=new Set(),$=s=>document.querySelector(s);
 const CITY=[['VITORIA','Vitória'],['VILA VELHA','Vila Velha'],['CARIACICA','Cariacica'],['SERRA','Serra'],['VIANA','Viana'],['FUNDÃO','Fundão'],['SANTA LEOPOLDINA','Santa Leopoldina'],['GUARAPARI','Guarapari'],['DOMINGOS MARTINS','Domingos Martins']];
-const city=(r,n)=>/floriano/i.test(n)?'Marechal Floriano':/(d\.|domingos)\s*martins/i.test(n)?'Domingos Martins':(CITY.find(c=>r.n.toUpperCase().startsWith(c[0]))||[])[1];
+const city=(r,n)=>/floriano/i.test(n)?'Marechal Floriano':/(d\.|domingos)\s*martins/i.test(n)?'Domingos Martins':(CITY.find(c=>norm(r.n).startsWith(norm(c[0])))||[])[1];
 const isC=n=>/\bcentro\b/i.test(n);
 const label=(r,n)=>{const c=city(r,n);return isC(n)&&c&&!n.toUpperCase().includes(c.toUpperCase())?n+' - '+c:n};
 const addr=(r,n)=>{const c=city(r,n);if(isC(n)&&c)return 'Centro - '+c+', ES, Brasil';return n.split('/')[0].trim()+(c?', '+c:'')+', ES, Brasil'};
 const CD='Av. Alcacibas Furtado, 800, Canaã, Viana - ES, 29135-008';
 function maps(r){
- const L=$('#legs');L.textContent='';$('#dt').textContent='Rota: '+r.n;
+ const L=$('#legs');L.textContent='';$('#dt').textContent='Rota: '+(r.t?r.n+' · '+r.t:r.n);
  const p=r.b.map(b=>addr(r,b.n));
  for(let i=0;i<p.length;i+=9){
   const s=[CD,...p.slice(i,i+9)];
@@ -63,10 +64,50 @@ function maps(r){
   const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv'})),download:r.n.replace(/[^\wÀ-ú]+/g,'-')+'.csv'});a.click()}});
  if(!$('#dg').open)$('#dg').showModal();
 }
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){alert('Falha ao salvar')}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D));localStorage.setItem(K+'_r',JSON.stringify(R))}catch(e){alert('Falha ao salvar')}};
 const el=(t,p,o)=>p.appendChild(Object.assign(document.createElement(t),o));
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let R=[],tab=0;try{R=JSON.parse(localStorage.getItem(K+'_r'))||[]}catch(e){}
+function drawR(){
+ const L=$('#list'),q=norm($('#q').value);L.textContent='';let g,t=0,f=0;
+ [...R].sort((a,b)=>a.n.localeCompare(b.n)).forEach(r=>{
+  const n=r.b.filter(x=>x.ok).length;t+=r.b.length;f+=n;
+  if(q&&!norm([r.n,r.t,...r.b.map(x=>x.n)].join(' ')).includes(q))return;
+  if(r.n!==g){g=r.n;el('div',L,{className:'g',textContent:g})}
+  const d=el('details',L,{open:open.has(r)});d.ontoggle=()=>d.open?open.add(r):open.delete(r);
+  el('small',el('summary',d,{textContent:r.t}),{textContent:n+'/'+r.b.length});
+  const bar=el('div',d,{className:'r x'}),act=(x,fn)=>el('button',bar,{textContent:x,onclick:fn});
+  act('Ver rota no Maps',()=>maps(r));
+  act('Renomear',()=>{const v=(prompt('Nome da rota',r.t)||'').trim();if(v){r.t=v;up()}});
+  act('Excluir rota',()=>{if(confirm('Excluir '+r.t+'?')){R.splice(R.indexOf(r),1);up()}});
+  r.b.forEach((b,j)=>{
+   const e=el('div',d,{className:'r'+(b.ok?' done':'')});
+   el('input',e,{type:'checkbox',checked:b.ok,onchange(){b.ok=this.checked;up()}});
+   el('span',e,{textContent:(j+1)+'ª '+label(r,b.n)});
+   const btn=(x,title,fn,off)=>el('button',e,{className:'s',textContent:x,ariaLabel:title,disabled:off,onclick:fn});
+   const mv=k=>{[r.b[j],r.b[k]]=[r.b[k],b];up()};
+   btn('↑','Subir',()=>mv(j-1),!j);btn('↓','Descer',()=>mv(j+1),j===r.b.length-1);
+   btn('✕','Excluir',()=>{r.b.splice(j,1);up()});
+  });
+  const p=el('details',d,{className:'p',open:open.has(r.b)});p.ontoggle=()=>p.open?open.add(r.b):open.delete(r.b);
+  el('summary',p,{textContent:'Selecionar bairros da região'});
+  const pool=[...new Set(D.filter(x=>norm(x.n).startsWith(norm(r.n))).flatMap(x=>x.b.map(b=>b.n)))];
+  pool.forEach(name=>{
+   const lb=el('label',p,{}),used=R.filter(o=>o!==r&&o.n===r.n&&o.b.some(x=>x.n===name)).map(o=>o.t);
+   el('input',lb,{type:'checkbox',checked:r.b.some(x=>x.n===name),onchange(){if(this.checked)r.b.push({n:name,ok:false});else r.b.splice(r.b.findIndex(x=>x.n===name),1);up()}});
+   lb.append(' '+name+(used.length?' (em '+used.join(', ')+')':''));
+  });
+  const fm=el('form',d,{onsubmit(ev){ev.preventDefault();const v=inp.value.trim();if(v){r.b.push({n:v,ok:false});up()}}});
+  const inp=el('input',fm,{placeholder:'Outro bairro',required:true});el('button',fm,{textContent:'Adicionar'});
+ });
+ $('#tot').textContent=f+'/'+t;
+}
+const tabName=v=>{if(v){try{localStorage.setItem(K+'_tab',v)}catch(e){}$('#t1').textContent=v}return $('#t1').textContent};
+try{tabName(localStorage.getItem(K+'_tab'))}catch(e){}
+$('#tr').onclick=()=>{const v=(prompt('Nome da aba',tabName())||'').trim();if(v){tabName(v);put('_m',1)}};
+function setTab(i){tab=i;$('#t0').className=i?'':'on';$('#t1').className=i?'on':'';$('#nc').hidden=!i;$('#nr').hidden=!!i;draw()}
 function draw(){
+ if(tab){drawR();return}
  const L=$('#list'),q=norm($('#q').value);L.textContent='';let g,t=0,f=0;
  D.forEach((r,i)=>{
   const n=r.b.filter(x=>x.ok).length;t+=r.b.length;f+=n;
@@ -99,17 +140,20 @@ async function sync(){
  try{
   const res=await fetch('dados.json',{cache:'no-store'});if(!res.ok)return;
   const x=await res.json();if(!valid(x.r)||!(x.v>get('_v')))return;
-  if(!get('_m')||confirm('Há dados novos publicados. Substituir as alterações deste aparelho?')){D=x.r;open.clear();save();put('_m',0);draw()}
+  if(!get('_m')||confirm('Há dados novos publicados. Substituir as alterações deste aparelho?')){D=x.r;if(valid(x.c))R=x.c;tabName(x.a);open.clear();save();put('_m',0);draw()}
   put('_v',x.v);
  }catch(e){}
 }
 $('#q').oninput=draw;
 $('#dx').onclick=()=>$('#dg').close();
 $('#nr').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input'),r={n:i.value.trim(),g:'MINHAS REGIÕES',b:[]};if(r.n){D.push(r);open.add(r);i.value='';up()}};
-$('#zero').onclick=()=>{if(confirm('Zerar todas as entregas marcadas?')){D.forEach(r=>r.b.forEach(b=>b.ok=false));up()}};
-$('#exp').onclick=()=>{const v=Date.now();const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([JSON.stringify({v,r:D})],{type:'application/json'})),download:'dados.json'});a.click();put('_v',v);put('_m',0)};
+$('#zero').onclick=()=>{if(confirm('Zerar todas as entregas marcadas?')){(tab?R:D).forEach(r=>r.b.forEach(b=>b.ok=false));up()}};
+$('#exp').onclick=()=>{const v=Date.now();const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([JSON.stringify({v,r:D,c:R,a:tabName()})],{type:'application/json'})),download:'dados.json'});a.click();put('_v',v);put('_m',0)};
 $('#imp').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());x=x.r||x;if(!valid(x))throw 0;if(confirm('Substituir o roteiro atual?')){D=x;open.clear();up()}}catch(_){alert('Arquivo inválido')}e.target.value=''};
-draw();sync();
+$('#file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());const c=x.c,a=x.a;x=x.r||x;if(!valid(x))throw 0;if(confirm('Substituir o roteiro atual?')){D=x;if(c&&valid(c))R=c;tabName(a);open.clear();up()}}catch(_){alert('Arquivo inválido')}e.target.value=''};
+CITY.forEach(c=>el('option',$('#cg'),{textContent:c[0]}));$('#cg').value='CARIACICA';
+$('#t0').onclick=()=>setTab(0);$('#t1').onclick=()=>setTab(1);
+$('#nc').onsubmit=e=>{e.preventDefault();const t=$('#cn').value.trim();if(t){const r={n:$('#cg').value,t,b:[]};R.push(r);open.add(r);open.add(r.b);$('#cn').value='';up()}};
+setTab(0);sync();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>

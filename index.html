@@ -27,6 +27,7 @@ dialog::backdrop{background:#000b}iframe{width:100%;height:48vh;border:0;border-
 #gm{background:#d60000;color:#fff;padding:9px 12px;border-radius:8px;text-decoration:none;font-weight:700}#legs{display:block;overflow:auto;max-height:70vh}#legs a,#legs button{display:block;margin-top:10px}#legs p{margin:5px 2px;font-size:13px}
 #legs a.st{display:inline;background:none;padding:0;margin:0;color:inherit;font-weight:400;text-decoration:underline}button:disabled{opacity:.3}
 header .tabs{margin-top:8px}#tr{flex:none}.tabs button{flex:1;background:#2b3646}.tabs button.on{background:#d60000}select{padding:9px;border-radius:8px;background:var(--c);color:var(--t);border:1px solid var(--l);max-width:40%}[hidden]{display:none!important}.p label{display:block;padding:7px 0}
+.g{font-size:16px;border-left:4px solid #d60000;padding-left:8px;margin-top:20px}
 </style></head><body>
 <header><div><h1><img src="logo.png" alt="Roteiro Dias"></h1><a id="gm" href="https://www.google.com/maps" target="_blank" rel="noopener">Google Maps</a><b id="tot"></b></div><input id="q" type="search" placeholder="Buscar bairro ou região"><div class="tabs"><button id="t0">Regiões</button><button id="t1">Rotas Sipolatti</button><button id="tr" aria-label="Renomear aba" title="Renomear aba">✎</button></div></header>
 <main><form id="nc" hidden><select id="cg" aria-label="Região"></select><input id="cn" placeholder="Ex.: CARRO 1 - ROTA 1" required><button>Criar rota</button></form><div id="list"></div>
@@ -70,7 +71,7 @@ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 let R=[],tab=0;try{R=JSON.parse(localStorage.getItem(K+'_r'))||[]}catch(e){}
 function drawR(){
  const L=$('#list'),q=norm($('#q').value);L.textContent='';let g,t=0,f=0;
- [...R].sort((a,b)=>a.n.localeCompare(b.n)).forEach(r=>{
+ [...R].sort((a,b)=>a.n.localeCompare(b.n)||a.t.localeCompare(b.t,'pt-BR',{numeric:true})).forEach(r=>{
   const n=r.b.filter(x=>x.ok).length;t+=r.b.length;f+=n;
   if(q&&!norm([r.n,r.t,...r.b.map(x=>x.n)].join(' ')).includes(q))return;
   if(r.n!==g){g=r.n;el('div',L,{className:'g',textContent:g})}
@@ -109,11 +110,12 @@ function setTab(i){tab=i;$('#t0').className=i?'':'on';$('#t1').className=i?'on':
 function draw(){
  if(tab){drawR();return}
  const L=$('#list'),q=norm($('#q').value);L.textContent='';let g,t=0,f=0;
- D.forEach((r,i)=>{
+ const ORD=['CARIACICA','SERRA','VIANA','VILA VELHA','VITÓRIA'],grp=r=>r.g==='INTERIOR'?'INTERIOR':(city(r,'')||r.g).toUpperCase(),pos=r=>{const k=ORD.indexOf(grp(r));return k<0?(grp(r)==='INTERIOR'?8:9):k};
+ D.map((r,i)=>[r,i]).sort(([a],[b])=>pos(a)-pos(b)||grp(a).localeCompare(grp(b))||a.n.replace(/\s+/g,' ').localeCompare(b.n.replace(/\s+/g,' '),'pt-BR',{numeric:true})).forEach(([r,i])=>{
   const n=r.b.filter(x=>x.ok).length;t+=r.b.length;f+=n;
   const all=norm(r.n).includes(q),items=r.b.map((b,j)=>[b,j]).filter(([b])=>all||norm(b.n).includes(q));
   if(q&&!all&&!items.length)return;
-  if(r.g!==g){g=r.g;el('div',L,{className:'g',textContent:g})}
+  if(grp(r)!==g){g=grp(r);el('div',L,{className:'g',textContent:g})}
   const d=el('details',L,{open:!!q||open.has(r)});
   d.ontoggle=()=>{if(!q)d.open?open.add(r):open.delete(r)};
   const s=el('summary',d,{textContent:r.n});el('small',s,{textContent:n+'/'+r.b.length});
